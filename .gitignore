@@ -1,10 +1,53 @@
-# Python-generated files
+# ===== Python =====
 __pycache__/
-*.py[oc]
+*.py[cod]
+*.pyo
+*.so
 build/
 dist/
 wheels/
-*.egg-info
+*.egg-info/
+*.egg
 
-# Virtual environments
-.venv
+# ===== Virtual environments =====
+.venv/
+venv/
+env/
+.env
+
+# ===== Environment & secrets =====
+.env
+.env.*
+!.env.example
+
+# ===== IDE / editors =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.mcp.json
+
+# ===== Testing & coverage =====
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+coverage.xml
+htmlcov/
+*.cover
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ===== OS files =====
+Desktop.ini
+$RECYCLE.BIN/

@@ -1,12 +1,11 @@
-from langgraph.graph import StateGraph, MessagesState, START, END
+from langchain.tools import tool
+import os
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+load_dotenv()
 
-def mock_llm(state: MessagesState):
-    return {"messages": [{"role": "ai", "content": "hello world"}]}
-
-graph = StateGraph(MessagesState)
-graph.add_node(mock_llm)
-graph.add_edge(START, "mock_llm")
-graph.add_edge("mock_llm", END)
-graph = graph.compile()
-
-graph.invoke({"messages": [{"role": "user", "content": "hi!"}]})
+model = init_chat_model(
+    model = "deepseek-v4-flash",
+    base_url = "https://api.deepseek.com",
+    api_key = os.getenv("DEEPSEEK_API_KEY")
+)
