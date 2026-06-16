@@ -48,27 +48,35 @@ def planner_node(state: ReportState) -> dict:
     print(outline)
     return {"outline": outline}
 
-if __name__ == "__main__":
-    topic = input("请输入报告主题: ")
-    initial_state: ReportState = {
-        "topic": topic,
-        "outline": "",
-        "draft": "",
-        "score": 0,
-        "feedback": "",
-        "iteration": 0,
-    }
 
-    graph = StateGraph(initial_state)
-    graph.add_node(planner_node, name="planner", output_keys=["outline"])
-    graph.add_edge("planner", END)
+WRITER_PROMPT = """你是一位专业的报告撰写人。根据提供的大纲，撰写一份完整的报告。
+要求：
+- 按照大纲的结构逐章撰写
+- 每个章节 150-300 字
+- 语言流畅、内容充实
+- 如果提供了修改建议，请针对性地修改完善
 
-    memory_saver = MemorySaver()
-    graph.run(memory_saver=memory_saver)
+大纲：
+{outline}
 
-    # Save the final state to a JSON file
-    final_state = graph.get_state()
-    with open("final_report.json", "w") as f:
-        json.dump(final_state, f, indent=4, ensure_ascii=False)
+{feedback_section}
 
-    print("\n报告生成完成！最终状态已保存到 final_report.json")
+请撰写完整报告："""
+
+
+def writer_node(state: ReportState) -> dict:
+    """Write the report based on outline, incorporating feedback if present."""
+    print("\n[Writer] 撰写报告中...")
+    feedback = state.get("feedback", "")
+    feedback_section = (
+        f"修改建议（请严格对照修改）：\n{feedback}" if feedback
+        else ""
+    )
+    prompt = WRITER_PROMPT.format(
+        outline=state["outline"],
+        feedback_section=feedback_section,
+    )
+    response = model.invoke(prompt)
+    draft = response.content
+    print(draft[:200] + "..." if len(draft) > 200 else draft)
+    return {"draft": draft}
