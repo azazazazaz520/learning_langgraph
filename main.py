@@ -155,3 +155,37 @@ def build_graph() -> StateGraph:
 
     checkpointer = MemorySaver()
     return graph.compile(checkpointer=checkpointer)
+
+
+def main():
+    """CLI entry point: run the report agent with a topic from command line."""
+    if len(sys.argv) < 2:
+        print("用法: python main.py <报告主题>")
+        print('示例: python main.py "AI 对未来教育的影响"')
+        sys.exit(1)
+
+    topic = sys.argv[1]
+    app = build_graph()
+
+    initial_state: ReportState = {
+        "topic": topic,
+        "outline": "",
+        "draft": "",
+        "score": 0,
+        "feedback": "",
+        "iteration": 0,
+    }
+
+    config = {"configurable": {"thread_id": "report-session"}}
+    final_state = app.invoke(initial_state, config)
+
+    print("\n" + "=" * 60)
+    print("[最终报告]")
+    print("=" * 60)
+    print(f"\n迭代次数: {final_state['iteration']}")
+    print(f"最终评分: {final_state['score']}")
+    print(f"\n{final_state['draft']}")
+
+
+if __name__ == "__main__":
+    main()
