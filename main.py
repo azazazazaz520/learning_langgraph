@@ -2,7 +2,6 @@
 import json
 import os
 import sys
-from typing import Literal
 
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
@@ -121,3 +120,38 @@ def reviewer_node(state: ReportState) -> dict:
     if score < 70:
         print(f"反馈: {feedback}")
     return {"score": score, "feedback": feedback, "iteration": state.get("iteration", 0) + 1}
+
+
+PASS_THRESHOLD = 70
+MAX_ITERATIONS = 3
+
+
+def route_after_review(state: ReportState) -> str:
+    """Decide whether to revise or finish."""
+    if state["score"] >= PASS_THRESHOLD:
+        return END
+    if state.get("iteration", 0) >= MAX_ITERATIONS:
+        print(f"\n[Warning] 已达最大迭代次数 ({MAX_ITERATIONS})，强制输出")
+        return END
+    return "writer"
+
+
+def build_graph() -> StateGraph:
+    """Construct and compile the report agent graph."""
+    graph = StateGraph(ReportState)
+
+    graph.add_node("planner", planner_node)
+    graph.add_node("writer", writer_node)
+    graph.add_node("reviewer", reviewer_node)
+
+    graph.set_entry_point("planner")
+    graph.add_edge("planner", "writer")
+    graph.add_edge("writer", "reviewer")
+    graph.add_conditional_edges(
+        "reviewer",
+        route_after_review,
+        {"writer": "writer", END: END},
+    )
+
+    checkpointer = MemorySaver()
+    return graph.compile(checkpointer=checkpointer)
