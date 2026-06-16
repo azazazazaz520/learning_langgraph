@@ -29,6 +29,7 @@ env/
 .DS_Store
 Thumbs.db
 .mcp.json
+docs/
 
 # ===== Testing & coverage =====
 .pytest_cache/
