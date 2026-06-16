@@ -80,3 +80,44 @@ def writer_node(state: ReportState) -> dict:
     draft = response.content
     print(draft[:200] + "..." if len(draft) > 200 else draft)
     return {"draft": draft}
+
+
+REVIEWER_PROMPT = """你是一位严格的报告审核员。审核以下报告，给出质量评分和反馈。
+评分标准（0-100）：
+- 结构完整性（30分）：是否覆盖了大纲所有章节
+- 内容深度（30分）：是否有实质内容、见解
+- 语言表达（20分）：是否流畅、准确
+- 逻辑连贯（20分）：章节之间是否衔接自然
+
+大纲：
+{outline}
+
+报告：
+{draft}
+
+请严格输出以下JSON格式（不要输出任何其他内容）：
+{{"score": <0-100的整数>, "feedback": "<具体修改建议>"}}"""
+
+
+def reviewer_node(state: ReportState) -> dict:
+    """Review the draft and return a score + feedback."""
+    print("\n[Reviewer] 审核中...")
+    prompt = REVIEWER_PROMPT.format(
+        outline=state["outline"],
+        draft=state["draft"],
+    )
+    response = model.invoke(prompt)
+    raw = response.content.strip()
+    # Handle potential markdown code fences
+    if raw.startswith("```"):
+        raw = raw.split("\n", 1)[1]
+        if raw.endswith("```"):
+            raw = raw[:-3]
+        raw = raw.strip()
+    result = json.loads(raw)
+    score = int(result["score"])
+    feedback = result["feedback"]
+    print(f"得分: {score} {'[通过]' if score >= 70 else '[需修改]'}")
+    if score < 70:
+        print(f"反馈: {feedback}")
+    return {"score": score, "feedback": feedback, "iteration": state.get("iteration", 0) + 1}
